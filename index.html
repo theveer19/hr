@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northstar HR — Candidate Portal &amp; Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c1a16;
+    --paper:#f6f2ea;
+    --paper-raised:#ffffff;
+    --navy:#1b2a41;
+    --navy-soft:#28384f;
+    --gold:#a9842a;
+    --rule:#ded5c2;
+    --approved:#2f6f4e;
+    --approved-bg:#e7f0ea;
+    --declined:#a6362b;
+    --declined-bg:#f5e8e6;
+    --pending:#6b6358;
+    --pending-bg:#ece7db;
+    --review:#9a6b1f;
+    --review-bg:#f1e6cf;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .serif{font-family:'Source Serif 4',serif;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:var(--navy);
+    color:#f3efe4;
+    padding:18px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    border-bottom:3px solid var(--gold);
+  }
+  .brand{
+    font-family:'Source Serif 4',serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:0.04em;
+  }
+  .brand span{color:var(--gold);font-weight:600;}
+  .view-toggle{display:flex;gap:8px;}
+  .toggle-btn{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.02em;
+    color:#cfd6e0;
+    background:transparent;
+    border:1px solid #3c4d66;
+    padding:9px 16px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .toggle-btn:hover{border-color:var(--gold);color:#fff;}
+  .toggle-btn.active{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:#1c1a16;
+  }
+  .toggle-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+
+  main{max-width:1080px;margin:0 auto;padding:40px 24px 80px;}
+  .view{display:none;animation:fadeUp .4s ease both;}
+  .view.active{display:block;}
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(8px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .view{animation:none;}
+  }
+
+  /* ---------- Portal (registration) ---------- */
+  .portal-head{margin-bottom:34px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:8px;
+  }
+  .portal-head h1{
+    font-family:'Source Serif 4',serif;
+    font-size:34px;
+    margin:0 0 8px;
+    font-weight:700;
+  }
+  .portal-head p{
+    color:#5b5346;
+    font-size:15px;
+    max-width:520px;
+    line-height:1.5;
+    margin:0;
+  }
+
+  .dossier{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:4px;
+    box-shadow:0 1px 2px rgba(28,26,22,0.04);
+  }
+  .field-group{
+    padding:26px 32px;
+    border-bottom:1px solid var(--rule);
+  }
+  .field-group:last-of-type{border-bottom:none;}
+  .field-group h2{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:#8a8270;
+    margin:0 0 18px;
+  }
+  .row{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px;}
+  .row:last-child{margin-bottom:0;}
+  .field{flex:1 1 220px;display:flex;flex-direction:column;}
+  .field label{
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:6px;
+    color:#3a352c;
+  }
+  .field input,
+  .field select,
+  .field textarea{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:10px 12px;
+    border:1px solid #c9c0ab;
+    border-radius:3px;
+    background:#fdfcf9;
+    color:var(--ink);
+  }
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:1px;
+    border-color:var(--gold);
+  }
+  .field textarea{resize:vertical;min-height:90px;font-family:'Inter',sans-serif;}
+  .req{color:var(--declined);margin-left:3px;}
+  .err-text{color:var(--declined);font-size:12px;margin-top:5px;display:none;}
+  .field.has-error input,
+  .field.has-error select,
+  .field.has-error textarea{border-color:var(--declined);}
+  .field.has-error .err-text{display:block;}
+
+  .submit-row{
+    padding:24px 32px 28px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .btn-primary{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    padding:13px 26px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .btn-primary:hover{background:var(--navy-soft);}
+  .btn-primary:active{transform:translateY(1px);}
+  .btn-primary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .submit-note{font-size:12px;color:#8a8270;}
+
+  .confirm{
+    margin-top:24px;
+    padding:20px 24px;
+    background:var(--approved-bg);
+    border:1px solid #b9d4c4;
+    border-radius:4px;
+    display:none;
+    align-items:center;
+    gap:14px;
+  }
+  .confirm.show{display:flex;}
+  .confirm .ref{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    color:var(--approved);
+    font-size:13px;
+  }
+  .confirm p{margin:0;font-size:14px;color:#2c4a3a;}
+
+  /* ---------- Dashboard ---------- */
+  .dash-layout{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;}
+  .dash-sidebar{
+    flex:0 0 200px;
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:4px;
+    padding:18px;
+  }
+  .dash-sidebar h3{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:#8a8270;
+    margin:0 0 14px;
+  }
+  .filter-btn{
+    display:flex;
+    justify-content:space-between;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    padding:9px 10px;
+    border-radius:3px;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    color:#3a352c;
+    cursor:pointer;
+    margin-bottom:2px;
+  }
+  .filter-btn:hover{background:var(--paper);}
+  .filter-btn.active{background:var(--navy);color:#fff;}
+  .filter-btn .count{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    opacity:0.75;
+  }
+  .filter-btn:focus-visible{outline:2px solid var(--gold);outline-offset:1px;}
+
+  .dash-main{flex:1 1 480px;}
+  .dash-main h2{
+    font-family:'Source Serif 4',serif;
+    font-size:24px;
+    margin:0 0 4px;
+  }
+  .dash-sub{color:#8a8270;font-size:13px;margin:0 0 20px;}
+
+  .empty-state{
+    border:1px dashed var(--rule);
+    border-radius:4px;
+    padding:40px 20px;
+    text-align:center;
+    color:#8a8270;
+    font-size:14px;
+  }
+
+  .case-grid{display:flex;flex-direction:column;gap:14px;}
+  .case-card{
+    position:relative;
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:4px;
+  }
+  .case-tab{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    cursor:pointer;
+    gap:12px;
+  }
+  .case-tab-left{display:flex;align-items:center;gap:12px;min-width:0;}
+  .case-ref{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:#8a8270;
+    flex-shrink:0;
+  }
+  .case-name{font-weight:600;font-size:14.5px;}
+  .case-position{font-size:12.5px;color:#7a7261;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border-radius:20px;
+    font-weight:600;
+    flex-shrink:0;
+  }
+  .badge.new{background:var(--pending-bg);color:var(--pending);}
+  .badge.review{background:var(--review-bg);color:var(--review);}
+  .badge.approved{background:var(--approved-bg);color:var(--approved);}
+  .badge.declined{background:var(--declined-bg);color:var(--declined);}
+
+  .case-body{
+    display:none;
+    padding:0 18px 20px;
+    border-top:1px solid var(--rule);
+  }
+  .case-body.open{display:block;}
+  .case-detail-row{
+    display:flex;
+    gap:24px;
+    flex-wrap:wrap;
+    padding-top:16px;
+    font-size:13px;
+  }
+  .case-detail-row div{color:#3a352c;}
+  .case-detail-row span{display:block;font-size:11px;color:#8a8270;margin-bottom:2px;}
+  .case-note{
+    margin-top:14px;
+    font-size:13px;
+    color:#3a352c;
+    line-height:1.5;
+    background:var(--paper);
+    border:1px solid var(--rule);
+    border-radius:3px;
+    padding:12px 14px;
+  }
+  .case-actions{
+    margin-top:16px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .btn-sm{
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:3px;
+    cursor:pointer;
+    border:1px solid var(--rule);
+    background:#fff;
+    color:#3a352c;
+  }
+  .btn-sm:hover{border-color:var(--gold);}
+  .btn-sm.approve{color:var(--approved);}
+  .btn-sm.decline{color:var(--declined);}
+  .btn-sm.review{color:var(--review);}
+  .btn-sm:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+
+  .stamp{
+    position:absolute;
+    top:-11px;
+    right:-10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    white-space:nowrap;
+    border:2px solid currentColor;
+    border-radius:4px;
+    background:var(--paper-raised);
+    padding:3px 9px;
+    box-shadow:0 2px 4px rgba(28,26,22,0.12);
+    transform:rotate(-9deg) scale(0.6);
+    opacity:0;
+    pointer-events:none;
+    transition:transform .35s cubic-bezier(.2,1.4,.4,1), opacity .35s ease;
+    z-index:2;
+  }
+  .stamp.show{opacity:0.9;transform:rotate(-7deg) scale(1);}
+  .stamp.approved{color:var(--approved);}
+  .stamp.declined{color:var(--declined);}
+
+  @media (max-width:640px){
+    .topbar{padding:14px 16px;}
+    main{padding:28px 16px 60px;}
+    .field-group{padding:20px;}
+    .dash-layout{flex-direction:column;}
+    .dash-sidebar{flex:1 1 auto;width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">NORTHSTAR <span>HR</span></div>
+  <nav class="view-toggle">
+    <button class="toggle-btn active" data-view="portal" type="button">Candidate Portal</button>
+    <button class="toggle-btn" data-view="dashboard" type="button">HR Review Dashboard</button>
+  </nav>
+</div>
+
+<main>
+
+  <!-- ===== PUBLIC CANDIDATE PORTAL ===== -->
+  <section id="view-portal" class="view active">
+    <div class="portal-head">
+      <div class="eyebrow">Open Roles — Application</div>
+      <h1>Apply to join the team</h1>
+      <p>Fill in the details below. Your application is reviewed by our hiring team, and you'll hear back regardless of outcome.</p>
+    </div>
+
+    <div class="dossier">
+      <div class="field-group">
+        <h2>01 — Personal details</h2>
+        <div class="row">
+          <div class="field" id="f-name">
+            <label for="name">Full name<span class="req">*</span></label>
+            <input type="text" id="name" placeholder="Jordan Patel">
+            <span class="err-text">Full name is required.</span>
+          </div>
+          <div class="field" id="f-email">
+            <label for="email">Email<span class="req">*</span></label>
+            <input type="email" id="email" placeholder="jordan@email.com">
+            <span class="err-text">A valid email is required.</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field" id="f-phone">
+            <label for="phone">Phone<span class="req">*</span></label>
+            <input type="tel" id="phone" placeholder="+1 555 010 2030">
+            <span class="err-text">Phone number is required.</span>
+          </div>
+          <div class="field">
+            <label for="resume">Resume link</label>
+            <input type="text" id="resume" placeholder="Link to resume / portfolio (optional)">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <h2>02 — Position</h2>
+        <div class="row">
+          <div class="field" id="f-position">
+            <label for="position">Role applying for<span class="req">*</span></label>
+            <select id="position">
+              <option value="">Select a role</option>
+              <option>Customer Support Associate</option>
+              <option>Operations Coordinator</option>
+              <option>Sales Executive</option>
+              <option>Administrative Assistant</option>
+              <option>Other</option>
+            </select>
+            <span class="err-text">Please select a role.</span>
+          </div>
+          <div class="field">
+            <label for="experience">Years of experience</label>
+            <select id="experience">
+              <option>0–1 years</option>
+              <option>1–3 years</option>
+              <option>3–5 years</option>
+              <option>5+ years</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <h2>03 — Cover note</h2>
+        <div class="row">
+          <div class="field" style="flex-basis:100%;">
+            <label for="note">Tell us why you're a good fit</label>
+            <textarea id="note" placeholder="A few sentences about your background and interest in the role."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button class="btn-primary" id="submitBtn" type="button">Submit application</button>
+        <span class="submit-note">Fields marked * are required.</span>
+      </div>
+    </div>
+
+    <div class="confirm" id="confirmBox">
+      <div>
+        <p>Application received. Our team will review it shortly.</p>
+        <div class="ref" id="confirmRef"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HR REVIEW DASHBOARD ===== -->
+  <section id="view-dashboard" class="view">
+    <div class="dash-layout">
+      <aside class="dash-sidebar">
+        <h3>Filter by status</h3>
+        <button class="filter-btn active" data-filter="all" type="button">All candidates <span class="count" id="count-all">0</span></button>
+        <button class="filter-btn" data-filter="new" type="button">New <span class="count" id="count-new">0</span></button>
+        <button class="filter-btn" data-filter="review" type="button">In review <span class="count" id="count-review">0</span></button>
+        <button class="filter-btn" data-filter="approved" type="button">Approved <span class="count" id="count-approved">0</span></button>
+        <button class="filter-btn" data-filter="declined" type="button">Declined <span class="count" id="count-declined">0</span></button>
+      </aside>
+
+      <div class="dash-main">
+        <h2>Candidate review</h2>
+        <p class="dash-sub">Click a candidate to view details and update their status.</p>
+        <div class="case-grid" id="caseGrid"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // ---------- In-memory state (demo only, resets on reload) ----------
+  let candidates = [
+    {
+      id: "NS-1042", name: "Maya Chen", email: "maya.chen@email.com", phone: "+1 555 014 7782",
+      position: "Operations Coordinator", experience: "3–5 years",
+      note: "Three years coordinating logistics for a regional distribution team, looking to move into a people-facing operations role.",
+      status: "review", submittedAt: "Jun 17, 2026", hrNote: "Strong background, scheduling a call this week."
+    },
+    {
+      id: "NS-1043", name: "Daniel Osei", email: "daniel.osei@email.com", phone: "+1 555 092 3310",
+      position: "Customer Support Associate", experience: "1–3 years",
+      note: "Two years in a support role at a SaaS company, comfortable with high ticket volume.",
+      status: "new", submittedAt: "Jun 19, 2026", hrNote: ""
+    },
+    {
+      id: "NS-1039", name: "Priya Nandan", email: "priya.n@email.com", phone: "+1 555 220 8841",
+      position: "Sales Executive", experience: "5+ years",
+      note: "Five years of B2B sales experience, consistently exceeded quota.",
+      status: "approved", submittedAt: "Jun 14, 2026", hrNote: "Offer extended — start date pending."
+    }
+  ];
+  let refCounter = 1044;
+  let activeFilter = "all";
+  let openCardId = null;
+
+  // ---------- View toggle ----------
+  const toggleBtns = document.querySelectorAll(".toggle-btn");
+  const views = document.querySelectorAll(".view");
+  toggleBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      toggleBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      views.forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+      if (btn.dataset.view === "dashboard") renderDashboard();
+    });
+  });
+
+  // ---------- Registration form ----------
+  function clearErrors() {
+    ["f-name","f-email","f-phone","f-position"].forEach(id => {
+      document.getElementById(id).classList.remove("has-error");
+    });
+  }
+
+  function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  document.getElementById("submitBtn").addEventListener("click", () => {
+    clearErrors();
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const position = document.getElementById("position").value;
+    const experience = document.getElementById("experience").value;
+    const resume = document.getElementById("resume").value.trim();
+    const note = document.getElementById("note").value.trim();
+
+    let valid = true;
+    if (!name) { document.getElementById("f-name").classList.add("has-error"); valid = false; }
+    if (!email || !validEmail(email)) { document.getElementById("f-email").classList.add("has-error"); valid = false; }
+    if (!phone) { document.getElementById("f-phone").classList.add("has-error"); valid = false; }
+    if (!position) { document.getElementById("f-position").classList.add("has-error"); valid = false; }
+    if (!valid) return;
+
+    const ref = "NS-" + refCounter++;
+    candidates.unshift({
+      id: ref, name, email, phone, position, experience,
+      note: note || "—", status: "new",
+      submittedAt: "Jun 20, 2026", hrNote: "", resume
+    });
+
+    document.getElementById("confirmRef").textContent = "Reference: " + ref;
+    document.getElementById("confirmBox").classList.add("show");
+
+    ["name","email","phone","resume","note"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("position").value = "";
+  });
+
+  // ---------- Dashboard ----------
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  filterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      renderDashboard();
+    });
+  });
+
+  function statusLabel(s) {
+    return { new: "New", review: "In review", approved: "Approved", declined: "Declined" }[s];
+  }
+
+  function renderDashboard() {
+    document.getElementById("count-all").textContent = candidates.length;
+    document.getElementById("count-new").textContent = candidates.filter(c => c.status === "new").length;
+    document.getElementById("count-review").textContent = candidates.filter(c => c.status === "review").length;
+    document.getElementById("count-approved").textContent = candidates.filter(c => c.status === "approved").length;
+    document.getElementById("count-declined").textContent = candidates.filter(c => c.status === "declined").length;
+
+    const grid = document.getElementById("caseGrid");
+    const list = activeFilter === "all" ? candidates : candidates.filter(c => c.status === activeFilter);
+
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="empty-state">No candidates in this status yet.</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(c => `
+      <div class="case-card">
+        <div class="stamp ${c.status === 'approved' ? 'approved show' : ''} ${c.status === 'declined' ? 'declined show' : ''}">
+          ${c.status === 'approved' ? 'APPROVED' : ''}${c.status === 'declined' ? 'DECLINED' : ''}
+        </div>
+        <div class="case-tab" data-id="${c.id}">
+          <div class="case-tab-left">
+            <span class="case-ref">${c.id}</span>
+            <div>
+              <div class="case-name">${c.name}</div>
+              <div class="case-position">${c.position}  ·  ${c.submittedAt}</div>
+            </div>
+          </div>
+          <span class="badge ${c.status}">${statusLabel(c.status)}</span>
+        </div>
+        <div class="case-body ${openCardId === c.id ? 'open' : ''}">
+          <div class="case-detail-row">
+            <div><span>Email</span>${c.email}</div>
+            <div><span>Phone</span>${c.phone}</div>
+            <div><span>Experience</span>${c.experience || '—'}</div>
+          </div>
+          <div class="case-note">${c.note}</div>
+          ${c.hrNote ? `<div class="case-note"><strong>HR note:</strong> ${c.hrNote}</div>` : ""}
+          <div class="case-actions">
+            <button class="btn-sm review" data-action="review" data-id="${c.id}" type="button">Move to review</button>
+            <button class="btn-sm approve" data-action="approved" data-id="${c.id}" type="button">Approve</button>
+            <button class="btn-sm decline" data-action="declined" data-id="${c.id}" type="button">Decline</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    grid.querySelectorAll(".case-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const id = tab.dataset.id;
+        openCardId = openCardId === id ? null : id;
+        renderDashboard();
+      });
+    });
+
+    grid.querySelectorAll("[data-action]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const candidate = candidates.find(c => c.id === id);
+        candidate.status = action;
+        openCardId = id;
+        renderDashboard();
+      });
+    });
+  }
+
+  renderDashboard();
+</script>
+
+</body>
+</html>
